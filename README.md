@@ -9,52 +9,63 @@
 # Voxel-ID
 
 <p align="left">
-  <img src="https://img.shields.io/badge/Core-Rust%20%7C%20WASM%20%7C%20WebGPU-A855F7?style=flat-square" alt="Rust, WASM e WebGPU" />
-  <img src="https://img.shields.io/badge/Web%20Demo-JavaScript%20ES%20Modules-22D3EE?style=flat-square" alt="JavaScript ES Modules" />
+  <img src="https://img.shields.io/badge/Canvas%202D-HiDPI%20480x480-0088FF?style=flat-square" alt="Canvas 2D HiDPI 480x480" />
+  <img src="https://img.shields.io/badge/Hash-FNV--1a%2032--bit-22D3EE?style=flat-square" alt="Hash FNV-1a 32-bit" />
+  <img src="https://img.shields.io/badge/Web%20Modules-ES%20JavaScript-0D1117?style=flat-square" alt="JavaScript ES Modules" />
   <img src="https://img.shields.io/badge/Licenca-MIT-0D1117?style=flat-square" alt="Licenca MIT" />
-  <a href="https://edvan.org/projetos/voxel-id/" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Demo-edvan.org-0D1117?style=flat-square" alt="Pagina no edvan.org" /></a>
+  <a href="https://edvan.org/projetos/voxel-id/" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Projeto-edvan.org-0088FF?style=flat-square" alt="Pagina do projeto em edvan.org" /></a>
 </p>
 
-Projeto de criacao tridimensional em blocos (voxels) e animacao por keyframes arquitetado em **Rust** para **WebAssembly** (com renderizacao **WebGPU** e fallback **WebGL2**), acompanhado neste repositorio pelo modulo aberto de demonstracao web deterministica em **Canvas 2D HiDPI** (`src/voxel-id-demo.js`) e pagina interativa standalone (`index.html`).
+Gerador deterministico de identidade visual em matriz 7x7 simetrica usando **Canvas 2D HiDPI** (`480x480` minimo), **hash FNV-1a 32-bit** e **ES Modules** sem dependencias externas, integrado ao palco 3D interativo em WebGL (Three.js `InstancedMesh`) disponivel na vitrine principal de [edvan.org](https://edvan.org/#palco-3d).
 
 ---
 
-## Funcionalidades e Arquitetura
+## O que este repositorio entrega
 
-- **Nucleo Voxel 3D e Animacao por Keyframes (`edvan.org/projetos/voxel-id/`):** editor em grade tridimensional com modos de montagem, cores, simetria, vistas ortogonais e linha do tempo.
-- **Gerador Deterministico HiDPI (`src/voxel-id-demo.js`):** calcula uma matriz simetrica 7x7 por hash FNV-1a sobre qualquer texto de entrada, renderizando avatares em alta densidade (`setupHiDPICanvas`) com alternancia de paleta, espelhamento vertical e exportacao direta para PNG.
-- **Utilitarios Zero-Dependencia (`src/app-utils.js`):** criacao segura de DOM (`el`), barramento de eventos (`emitAppEvent`, `emitSfx`), validacao de URLs (`safeHref`) e suporte a `prefers-reduced-motion`.
-- **Execucao Standalone Pronta (`index.html`):** interface escura em `#050608` sem dependencias externas para testar os modulos de `src/` diretamente em servidor estatico local.
+- **Matriz Simetrica 7x7 Alinhada a Pixel (`src/voxel-id-demo.js`):** calcula blocos com hash FNV-1a 32-bit a partir de qualquer nome ou identificador (`Edvan` como padrao) sobre grade inteira centralizada (`24x24px` logicos, 3 cores puras sem borrado de subpixel).
+- **Paletas Azul e Mono com Estado Visivel:** alterna em um clique entre azul eletrico (`#0088FF` / `#4DA8FF`) e monocromatico (`#FFFFFF` / `#94A3B8`), com `aria-pressed` e linha de status `aria-live="polite"`.
+- **Espelhamento Vertical de Eixo e Atalho `Escape`:** inverte o padrao no eixo Y via botao (`Espelhar: Off` / `On`) e restaura a semente padrao `Edvan` pressionando `Escape` no campo de texto.
+- **Exportacao PNG HiDPI (`480x480` minimo):** gera e baixa diretamente `voxel-id-<semente>.png` via link temporario anexado ao DOM, mantendo alta nitidez mesmo em telas 1x.
+- **Utilitarios Zero-Dependencia (`src/app-utils.js`):** criacao segura de nos DOM (`el`), barramento de eventos (`emitAppEvent`, `emitSfx`), sanitizacao de links (`safeHref`) e calibracao HiDPI (`setupHiDPICanvas`).
 
 ---
 
-## Capturas Reais (Desktop e Mobile)
+## Palco 3D Interativo e Links Oficiais
 
-| Palco Voxel 3D Interativo (`edvan.org/projetos/voxel-id/`) | Gerador HiDPI Standalone do Repositorio (Desktop) |
+- **Palco 3D WebGL ao vivo (`Three.js InstancedMesh`):** [https://edvan.org/#palco-3d](https://edvan.org/#palco-3d) (seletor **Voxel-ID** com modos Montar, Explodir e Onda KF, pintura em raycast, Simetria X e camera orbital).
+- **Pagina do Projeto:** [https://edvan.org/projetos/voxel-id/](https://edvan.org/projetos/voxel-id/)
+- **GitLab Oficial:** [https://gitlab.com/edvan.org](https://gitlab.com/edvan.org)
+- **GitHub:** [https://github.com/Edvan-Pinheiro/Voxel-ID](https://github.com/Edvan-Pinheiro/Voxel-ID)
+
+---
+
+## Capturas Reais (Gerador 2D e Palco 3D WebGL)
+
+| Gerador Standalone Inicial (`1440x900`) | Palco 3D WebGL Montado (`edvan.org`) |
 | :---: | :---: |
-| ![Voxel-ID Palco 3D Interativo](./docs/assets/prints/desktop_1.png) | ![Voxel-ID Gerador Standalone Desktop](./docs/assets/prints/desktop_2.png) |
+| ![Voxel-ID Editor Standalone Inicial](./docs/prints/01_editor_inicial.png) | ![Voxel-ID Modelo 3D Construido](./docs/prints/02_modelo_3d_construido.png) |
 
-| Gerador HiDPI Responsivo (`390x844` Mobile) |
-| :---: |
-| ![Voxel-ID Gerador Mobile](./docs/assets/prints/mobile_1.png) |
+| Palco 3D em Modo Explodir e Simetria X | Gerador Responsivo Mobile (`390x844`) |
+| :---: | :---: |
+| ![Voxel-ID Ferramentas e Animacao 3D](./docs/prints/03_animacao_ou_ferramentas.png) | ![Voxel-ID Mobile 390x844](./docs/prints/04_mobile.png) |
 
 ---
 
-## Stack Tecnica e Estrutura
-
-| Camada | Tecnologias |
-| :--- | :--- |
-| **Motor de Producao** | Rust, Cargo, Trunk, WebAssembly (`voxel_id_app.wasm`), WebGPU com fallback WebGL2 |
-| **Modulo Web Aberto** | JavaScript ES Modules (`src/voxel-id-demo.js`, `src/app-utils.js`), Canvas 2D HiDPI |
-| **Interface Standalone** | HTML5 e CSS3 em tema escuro (`index.html`), 100% livre de dependencias externas |
+## Estrutura do Repositorio
 
 ```text
 Voxel-ID/
 ├── docs/
-│   └── assets/
-│       ├── banner_hero_1600x900.png
-│       ├── icone_512.png
-│       └── prints/
+│   ├── assets/
+│   │   ├── banner_hero_1600x900.png
+│   │   ├── icone_512.png
+│   │   ├── promo_1x1.png
+│   │   └── promo_9x16.png
+│   └── prints/
+│       ├── 01_editor_inicial.png
+│       ├── 02_modelo_3d_construido.png
+│       ├── 03_animacao_ou_ferramentas.png
+│       └── 04_mobile.png
 ├── src/
 │   ├── app-utils.js
 │   └── voxel-id-demo.js
@@ -74,27 +85,18 @@ git clone https://github.com/Edvan-Pinheiro/Voxel-ID.git
 cd Voxel-ID
 ```
 
-2. Inicie um servidor HTTP local (obrigatorio para carregamento de modulos ES):
+2. Sirva os arquivos com um servidor HTTP estatico (necessario para ES Modules):
 
 ```bash
 python3 -m http.server 8000
 ```
 
-3. Acesse `http://localhost:8000` no navegador para usar o gerador interativo diretamente.
-
----
-
-## Links Oficiais
-
-- **Pagina do Projeto e Palco 3D:** [https://edvan.org/projetos/voxel-id/](https://edvan.org/projetos/voxel-id/)
-- **Portfolio Oficial:** [https://edvan.org](https://edvan.org)
-- **GitLab Oficial:** [https://gitlab.com/edvan.org](https://gitlab.com/edvan.org)
-- **GitHub:** [https://github.com/Edvan-Pinheiro/Voxel-ID](https://github.com/Edvan-Pinheiro/Voxel-ID)
+3. Abra `http://localhost:8000` no navegador para gerar, espelhar e baixar identidades visuais Voxel-ID em PNG.
 
 ---
 
 ## Licenca
 
-Distribuido sob a licenca **MIT**. Consulte o arquivo [LICENSE](./LICENSE) para mais detalhes.
+Distribuido sob a licenca **MIT**. Consulte [LICENSE](./LICENSE) para detalhes completos.
 
 Desenvolvido por **[Edvan Pinheiro](https://edvan.org)** | [oi.edvan.org](https://oi.edvan.org) | [contato@edvan.org](mailto:contato@edvan.org)

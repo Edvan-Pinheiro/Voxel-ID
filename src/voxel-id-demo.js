@@ -14,6 +14,17 @@ function hashStr(str) {
   return h >>> 0;
 }
 
+function slugifySeed(str) {
+  const clean = str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 24);
+  return clean || 'edvan';
+}
+
 export function mount(root) {
   const ac = new AbortController();
   const { signal } = ac;
@@ -23,7 +34,8 @@ export function mount(root) {
     'aria-label': 'Avatar Voxel-ID gerado em Canvas 2D',
     style: 'border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.16); display: block;',
   });
-  const { ctx, width, height } = setupHiDPICanvas(canvas, 240, 240);
+  // Garante buffer >= 480x480 mesmo em telas 1x para exportacao HiDPI nitida
+  const { ctx, width, height } = setupHiDPICanvas(canvas, 240, 240, 2);
 
   let palette = 'blue';
   let rotated = false;
@@ -45,15 +57,30 @@ export function mount(root) {
     el('span', { class: 'tag' }, 'PNG HiDPI')
   );
 
+  const statusLine = el('p', { class: 'app-status', role: 'status', 'aria-live': 'polite' });
+
+  const getActiveSeed = () => input.value.trim() || 'Edvan';
+
+  const syncUiStatus = (prefix = '') => {
+    const seed = getActiveSeed();
+    const paletteName = palette === 'blue' ? 'Azul' : 'Mono';
+    const mirrorName = rotated ? 'On' : 'Off';
+    statusLine.textContent = prefix || `Semente: ${seed} · Paleta ${paletteName} · Espelho ${mirrorName}`;
+  };
+
   const draw = () => {
     if (!ctx) return;
-    const seedBase = hashStr(input.value.trim() || 'Edvan');
+    const seedBase = hashStr(getActiveSeed());
     ctx.fillStyle = '#050608';
     ctx.fillRect(0, 0, width, height);
 
+    // Grade inteira alinhada a pixel (7 * 26 - 2 = 180px centralizados) evita borrado subpixel
     const grid = 7;
-    const pad = 28;
-    const cell = (width - pad * 2) / grid;
+    const cell = 26;
+    const gap = 2;
+    const inner = (grid - 1) * cell + (cell - gap);
+    const offset = Math.round((width - inner) / 2);
+    const blockSize = cell - gap;
     const primary = palette === 'blue' ? '#0088FF' : '#FFFFFF';
     const secondary = palette === 'blue' ? '#4DA8FF' : '#94A3B8';
 
@@ -63,56 +90,84 @@ export function mount(root) {
         if (!bit) continue;
         const rc = rotated ? grid - 1 - r : r;
         ctx.fillStyle = (r + c) % 2 === 0 ? primary : secondary;
-        ctx.fillRect(pad + c * cell, pad + rc * cell, cell - 2, cell - 2);
+        ctx.fillRect(offset + c * cell, offset + rc * cell, blockSize, blockSize);
         const mirrorC = grid - 1 - c;
         if (mirrorC !== c) {
-          ctx.fillRect(pad + mirrorC * cell, pad + rc * cell, cell - 2, cell - 2);
+          ctx.fillRect(offset + mirrorC * cell, offset + rc * cell, blockSize, blockSize);
         }
       }
     }
   };
 
+  const paletteBtn = el('button', {
+    type: 'button',
+    class: 'btn btn--primary btn--sm',
+    style: 'min-width:45px;min-height:45px;',
+    'aria-pressed': 'false',
+    onclick: () => {
+      palette = palette === 'blue' ? 'mono' : 'blue';
+      paletteBtn.textContent = palette === 'blue' ? 'Paleta: Azul' : 'Paleta: Mono';
+      paletteBtn.setAttribute('aria-pressed', String(palette === 'mono'));
+      draw();
+      syncUiStatus();
+      emitSfx('click');
+      emitAppEvent('voxel-id', 'palette', palette);
+    },
+  }, 'Paleta: Azul');
+
+  const mirrorBtn = el('button', {
+    type: 'button',
+    class: 'btn btn--secondary btn--sm',
+    style: 'min-width:45px;min-height:45px;',
+    'aria-pressed': 'false',
+    onclick: () => {
+      rotated = !rotated;
+      mirrorBtn.textContent = rotated ? 'Espelhar: On' : 'Espelhar: Off';
+      mirrorBtn.setAttribute('aria-pressed', String(rotated));
+      draw();
+      syncUiStatus();
+      emitSfx('click');
+      emitAppEvent('voxel-id', 'mirror', rotated);
+    },
+  }, 'Espelhar: Off');
+
+  const downloadBtn = el('button', {
+    type: 'button',
+    class: 'btn btn--secondary btn--sm',
+    style: 'min-width:45px;min-height:45px;',
+    onclick: () => {
+      const filename = `voxel-id-${slugifySeed(getActiveSeed())}.png`;
+      const a = document.createElement('a');
+      a.download = filename;
+      a.href = canvas.toDataURL('image/png');
+      a.style.display = 'none';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      syncUiStatus(`PNG salvo: ${filename}`);
+      emitSfx('success');
+      emitAppEvent('voxel-id', 'download', filename);
+    },
+  }, 'Baixar PNG');
+
   input.addEventListener('input', () => {
     draw();
+    syncUiStatus();
     emitAppEvent('voxel-id', 'input', input.value);
   }, { signal });
 
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && input.value !== 'Edvan') {
+      e.preventDefault();
+      input.value = 'Edvan';
+      draw();
+      syncUiStatus('Semente restaurada para Edvan');
+      emitAppEvent('voxel-id', 'input', input.value);
+    }
+  }, { signal });
+
   const row = el('div', { class: 'btn-row mt-3' });
-  row.append(
-    el('button', {
-      type: 'button',
-      class: 'btn btn--primary btn--sm',
-      style: 'min-width:45px;min-height:45px;',
-      onclick: () => {
-        palette = palette === 'blue' ? 'mono' : 'blue';
-        draw();
-        emitSfx('click');
-        emitAppEvent('voxel-id', 'palette', palette);
-      },
-    }, 'Alternar paleta'),
-    el('button', {
-      type: 'button',
-      class: 'btn btn--secondary btn--sm',
-      style: 'min-width:45px;min-height:45px;',
-      onclick: () => {
-        rotated = !rotated;
-        draw();
-        emitSfx('click');
-      },
-    }, 'Espelhar eixo'),
-    el('button', {
-      type: 'button',
-      class: 'btn btn--secondary btn--sm',
-      style: 'min-width:45px;min-height:45px;',
-      onclick: () => {
-        const a = document.createElement('a');
-        a.download = 'voxel-id.png';
-        a.href = canvas.toDataURL('image/png');
-        a.click();
-        emitSfx('success');
-      },
-    }, 'Baixar PNG')
-  );
+  row.append(paletteBtn, mirrorBtn, downloadBtn);
 
   const wrap = el('div', { class: 'app-stage-center' });
   wrap.append(
@@ -120,10 +175,12 @@ export function mount(root) {
     input,
     badges,
     canvas,
-    row
+    row,
+    statusLine
   );
   root.replaceChildren(wrap);
   draw();
+  syncUiStatus();
 
   return () => {
     ac.abort();

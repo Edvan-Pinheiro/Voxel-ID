@@ -76,8 +76,8 @@ export async function copyToClipboard(text, feedbackEl = null) {
   }
 }
 
-export function setupHiDPICanvas(canvas, logicalW, logicalH) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+export function setupHiDPICanvas(canvas, logicalW, logicalH, minDpr = 1) {
+  const dpr = Math.max(minDpr, Math.min(window.devicePixelRatio || 1, 2));
   canvas.width = Math.round(logicalW * dpr);
   canvas.height = Math.round(logicalH * dpr);
   canvas.style.width = '100%';
