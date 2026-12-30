@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.VoxelID" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/vxid_bg</item>
+        <item name="android:statusBarColor">@color/vxid_bg</item>
+        <item name="android:navigationBarColor">@color/vxid_bg</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+
+    <color name="vxid_bg">#1D1F24</color>
+</resources>

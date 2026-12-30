@@ -1,0 +1,16 @@
+[package]
+name = "vxid-widgets"
+description = "Voxel-ID UI kit: Blender-like dark theme, animated procedural vector icons, rich tooltips, compact property widgets"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+egui.workspace = true
+vxid-i18n.workspace = true
+
+[dev-dependencies]
+eframe.workspace = true
+
+[[example]]
+name = "gallery"

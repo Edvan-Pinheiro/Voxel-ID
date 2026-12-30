@@ -1,0 +1,11 @@
+{
+    "files.autoSave": "afterDelay",
+    "files.autoSaveDelay": 300,
+    "rust-analyzer.cargo.targetDir": true,
+    "rust-analyzer.check.command": "clippy",
+    "files.watcherExclude": {
+        "**/target/**": true,
+        "**/dist/**": true,
+        "**/builds/**": true
+    }
+}

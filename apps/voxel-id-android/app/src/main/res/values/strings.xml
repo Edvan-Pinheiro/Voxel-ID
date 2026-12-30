@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Voxel-ID</string>
+    <string name="back_exit_hint">Pressione Voltar novamente para sair do Voxel-ID</string>
+    <string name="file_saved">Arquivo salvo: %1$s</string>
+    <string name="file_save_error">Erro ao salvar arquivo: %1$s</string>
+</resources>

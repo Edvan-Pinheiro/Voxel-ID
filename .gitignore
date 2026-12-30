@@ -1,0 +1,34 @@
+# Rust build outputs
+/target
+/dist
+/builds
+/apps/voxel-id/dist
+
+# IDE / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+.DS_Store
+Thumbs.db
+
+# Android / iOS build outputs and signing secrets
+/keystore
+*.jks
+*.keystore
+keystore.properties
+/apps/voxel-id/android/build
+/apps/voxel-id/ios/build
+/apps/voxel-id-android/.gradle
+/apps/voxel-id-android/build
+/apps/voxel-id-android/app/build
+/apps/voxel-id-android/app/src/main/assets/web/*
+!/apps/voxel-id-android/app/src/main/assets/web/.gitkeep
+*.apk
+*.aab
+*.ipa
+
+# Logs / temp
+*.log
+/tmp

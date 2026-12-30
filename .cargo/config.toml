@@ -1,0 +1,5 @@
+# Cargo workspace configuration for Voxel-ID.
+# Exposes `cargo xtask <command>` as a zero-dependency build & packaging orchestrator.
+
+[alias]
+xtask = "run --package xtask --"

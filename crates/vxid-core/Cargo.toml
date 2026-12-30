@@ -1,0 +1,16 @@
+[package]
+name = "vxid-core"
+description = "Voxel-ID core domain: sparse chunked voxel storage, palette, selection, diffs, undo history and events."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+glam.workspace = true
+serde.workspace = true
+rustc-hash.workspace = true
+thiserror.workspace = true
+log.workspace = true
+

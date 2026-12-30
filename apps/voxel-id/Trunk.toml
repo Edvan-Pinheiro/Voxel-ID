@@ -1,0 +1,15 @@
+# Trunk configuration for the Voxel-ID Web (WASM) build.
+# Run `cargo xtask web` for live reload or `cargo xtask dist --target web` for a release bundle.
+
+[build]
+target = "index.html"
+dist = "../../dist/web"
+public_url = "./"
+
+[watch]
+watch = ["src", "index.html", "assets", "../../crates"]
+
+[serve]
+addresses = ["127.0.0.1"]
+port = 8080
+open = false

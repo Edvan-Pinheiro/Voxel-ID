@@ -1,0 +1,16 @@
+[package]
+name = "vxid-anim"
+description = "Voxel-ID animation: rig (bones + pivots), Blender-style F-Curves, named clips, clip groups and a player."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+vxid-core.workspace = true
+glam.workspace = true
+serde.workspace = true
+rustc-hash.workspace = true
+thiserror.workspace = true
+
